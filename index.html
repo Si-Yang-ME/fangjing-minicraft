@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html data-page-node-id="CslQuLNCGJwBrn1FHD4kmo" lang="zh-CN">
+<head data-page-node-id="o9Po0XkrdfTcSYSnkoOisl">
+<script data-page-node-id="hCgkuLMPN3yrrsEtAuS0xM" src="/page/page_comm/inject.js"></script>
+  <meta data-page-node-id="6UAXnG2qk1LC8uKoYiI0Vw" charset="UTF-8">
+  <meta data-page-node-id="Ou1sbvmEvRheQzQuEQxmoW" content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta data-page-node-id="K7PxiGD7DsnlgpIx8hybbF" content="一个可直接在浏览器中运行的 Three.js 体素沙盒游戏。" name="description">
+  <title data-page-node-id="Bilh1kaZAuhIGbV2VaViUE" data-pnid-children="yYlzj8uZoU1RRpOM8R80y6">方境 · MiniCraft</title>
+  <link data-page-node-id="zoCEMR998H7DxltGUNXK8O" href="style.css" rel="stylesheet">
+</head>
+<body data-page-node-id="btKeVCehBCImxCre3eCrNj">
+  <canvas data-page-node-id="8OlwRVKKFkDmvaISJZAqsz" aria-label="方境三维游戏画面" id="game-canvas"></canvas>
+
+  <header data-page-node-id="r2GdNy5REQST598DS05pPB" class="hud-panel" id="topbar">
+    <div data-page-node-id="DSvMfAjrAVO33neJmjRiiQ" class="brand"><span data-page-node-id="6GgR1ZQBL8VE9LzQR6Lr7v" class="brand-mark"></span><!--pnid:nnXZqCJHZK5wvELbztruEb-->方境 <small data-page-node-id="BgbZoIN3xwrmUgd0aczqJb"><!--pnid:MwoZvVM1Ar9h9v0F0r2iPF-->MINICRAFT</small></div>
+    <div data-page-node-id="5VJUI5Euf63wKHoGofkWRc" id="stats"><!--pnid:kcMIDr9whsRdfmyiVBdvUW-->等待开始</div>
+  </header>
+
+  <div data-page-node-id="9Ict72L2tNcnu66J51H952" aria-hidden="true" id="crosshair"></div>
+
+  <!--pnid:x6faXmGW4VGWvgfHFvut2d--><!-- 属性条：血量 / 饥饿 -->
+  <div data-page-node-id="LAEPsrvpUPHkNW7s46DKjg" class="hud-panel" hidden id="survival-hud">
+    <div data-page-node-id="NmJ7g9r3AQuLXodQBtEXK6" class="meter-row">
+      <span data-page-node-id="FjZIoTHJPGZkmDTWW1nxbB" aria-hidden="true" class="meter-icon"><!--pnid:gliRJnDWoRhQVdOoZP3RE6-->❤️</span>
+      <div data-page-node-id="5g1PWABIfiQdtsFwRUySyE" class="meter-track"><div data-page-node-id="ktrTaTgmVfaDX80mG8DByM" class="meter-fill health" id="health-fill"></div></div>
+      <span data-page-node-id="uJAb446YBomNZQfCBoswif" class="meter-text" id="health-text"><!--pnid:bBcvOKwjM2tRMchVzypJ8M-->20</span>
+    </div>
+    <div data-page-node-id="MnGMcOz3dOroNghWAVJli4" class="meter-row">
+      <span data-page-node-id="FiNBiuNIS3KX3avUxzOJM5" aria-hidden="true" class="meter-icon"><!--pnid:lQdWpYbc11vjBcMXLgGI84-->🍗</span>
+      <div data-page-node-id="pyXYpCWIaXf8x7hiX97Tjb" class="meter-track"><div data-page-node-id="uj1ZbKTeJSNSDYzrEzuUPq" class="meter-fill hunger" id="hunger-fill"></div></div>
+      <span data-page-node-id="zc5id6VJf38tqxlZs4qMN9" class="meter-text" id="hunger-text"><!--pnid:p2Yvpn9uYO2CIb0sHjq7CG-->20</span>
+    </div>
+  </div>
+
+  <div data-page-node-id="ApzlYOelhiZLrTY0sSixnx" id="held-item">
+    <span data-page-node-id="Gr3bTRxRWpl0GyXbiSW5XT" id="held-name"><!--pnid:gbZ1WJ4BJyFNCgS3zioAlC-->草方块</span>
+    <small data-page-node-id="72NLhwhQJGbUgHrPtAoIDQ"><!--pnid:sMpIoQbcK1zB8uHgJ2ri6J-->1–9 / 滚轮切换 · E 背包 · F 吃苹果</small>
+  </div>
+  <nav data-page-node-id="Q5jTAkGnN2i6rlmmnltBFv" aria-label="方块快捷栏" id="hotbar"></nav>
+
+  <div data-page-node-id="IMICyQ3yovA0NXmyxXpmBL" aria-live="polite" id="toast" role="status"></div>
+
+  <!--pnid:NoyhotFMS2g0WWkOh5LUzQ--><!-- 背包 -->
+  <section data-page-node-id="M3HZzmuVZQWE6WocdmmnTp" aria-labelledby="inventory-title" class="overlay-panel" hidden id="inventory-screen">
+    <div data-page-node-id="iJJ651BLPiPeP9jc5Gm4zS" class="overlay-card inventory-card">
+      <div data-page-node-id="WCnho0urhNSKtYc4njKzLu" class="overlay-head">
+        <h2 data-page-node-id="Q9JAQBHVvfH6zBoWbAirq3" id="inventory-title"><!--pnid:Xgx2IG7DrTLhcBYFmtITL7-->背包</h2>
+        <button data-page-node-id="4pAkWenJ2KFzk3RIlWbEJa" class="ghost-button" id="close-inventory" type="button"><!--pnid:xRe7mYtZhhm0AX7dWOWult-->关闭</button>
+      </div>
+      <p data-page-node-id="5OjuXQ1FwaxBKox1ivpXgo" class="overlay-hint"><!--pnid:wTbir0xbqnCZI1OMRcrntt-->点击方块装入当前快捷栏槽位；点击底部槽位可切换要替换的槽。</p>
+      <div data-page-node-id="03pjVhxQ5xP1XswrRCrElf" id="inventory-grid"></div>
+      <div data-page-node-id="shBhD9poAHLubfHqfojFvI" class="inventory-side">
+        <div data-page-node-id="hE8zYOm10nylKfGQ7fvkMc" class="apple-box">
+          <img data-page-node-id="2mz0zYvb349rdtLzrL5N9t" alt="苹果" draggable="false" id="apple-icon" src>
+          <div data-page-node-id="TIrJ9LdpnBFifxhCKvmHTK">
+            <strong data-page-node-id="yg9QrKfUxhrbS42mhXiktg"><!--pnid:LWUupoVMZ7Sl6up08ylXYQ-->苹果 × <span data-page-node-id="CO0soedYxsgfIXmNnXmgL5" id="apple-count"><!--pnid:HOB2Qd00M97rtx1XIYldqx-->0</span></strong>
+            <p data-page-node-id="oobWGBwp2oB4Es4pSASJGq"><!--pnid:Zk5vw7mmOzDFtpTaEnRSHX-->破坏树叶有概率获得；按 F 或点击食用，回复饥饿与少量生命。</p>
+          </div>
+        </div>
+        <button data-page-node-id="n18rVIMiBXNsyNTq0ghvbP" class="primary-button" id="eat-button" type="button"><!--pnid:K0cEQeWS9YesNYjSErVwZg-->食用苹果</button>
+        <div data-page-node-id="Evjd6L7jRlXrcPopt38i07" class="inventory-hotbar" id="inventory-hotbar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:G2n4twosHnYNLbKsDyP78m--><!-- 死亡界面 -->
+  <section data-page-node-id="h7wUSLr7xybjcOZKz6MlWj" aria-labelledby="death-title" class="overlay-panel" hidden id="death-screen">
+    <div data-page-node-id="zTLKL36kY17OkYqosvII79" class="overlay-card death-card">
+      <h2 data-page-node-id="pMVkDO3WLtz2xFO3A8JpPS" id="death-title"><!--pnid:3EBqPF0ciIX85iadJFnmA8-->你死了</h2>
+      <p data-page-node-id="06CBDc0nPhLejlLCjMWEnH" id="death-reason"><!--pnid:aH40qPMEt9x0uUZJZ6yLeO-->在探索中倒下</p>
+      <button data-page-node-id="qJ45qEVlUdi1lX80M2FIYw" class="primary-button" id="respawn-button" type="button"><!--pnid:9cu3uZmmzjp7UBlF5oJTMk-->重生</button>
+    </div>
+  </section>
+
+  <!--pnid:ObyB1zqEarX6uyjzL271lS--><!-- 主菜单 / 存档 / 暂停 -->
+  <section data-page-node-id="PbXOFmesGLs8BgBEs3d7Na" aria-labelledby="game-title" id="menu-screen">
+    <div data-page-node-id="DEalTguEvgDgB9fAdElA6l" class="start-card">
+      <div data-page-node-id="7ANR94rCK0H2emKWamqfHX" class="eyebrow"><!--pnid:KXSnfp4tHoBEZXxfowZ0F4-->BROWSER VOXEL SANDBOX</div>
+      <h1 data-page-node-id="iUc63GQBNFmH0NGHGafx0h" id="game-title"><!--pnid:u8bwR9YFkwiJPdDMhLG3yv-->方境<span data-page-node-id="pWyETb7UCe2eNm3CzroXZa"><!--pnid:AH5MSK8Gs97UvZXIAsx0Yk-->MINICRAFT</span></h1>
+      <p data-page-node-id="bDSUUQkG79ZMa94glS7kcC" class="intro"><!--pnid:YJdsny4EvwuZh04RO6FnFL-->在无限体素世界中探索、挖掘、建造。每次新世界会随机生成地图种子，创建后不可更改，进度自动保存到本地存档槽。</p>
+
+      <div data-page-node-id="w9yxKhoLaoolr9TJPnD0bU" id="menu-main">
+        <div data-page-node-id="xBppZG4ZWnu9RxapATiiYG" class="controls-grid">
+          <div data-page-node-id="eh726aa1IfAGPLPT5f28nG"><kbd data-page-node-id="IWYj9g2Oj5GzRkmw9fv9Rb"><!--pnid:jGXtYGZ9iro14XXsx0zYLr-->W A S D</kbd><span data-page-node-id="XZa3apafTfNDHibujtGtKE"><!--pnid:CXi5gDZc7FVQpeBa4DT5Jd-->移动</span></div>
+          <div data-page-node-id="uz26lojsCtPRIoKNaLxCiS"><kbd data-page-node-id="CMdF5nJyzDohkhO7v9EzWJ"><!--pnid:um3M8doYpFCItvO1k6R26C-->鼠标</kbd><span data-page-node-id="mA3qCPpppZ16fNY31kZBeH"><!--pnid:7jAhRtuB2wl27YhloNZMqj-->环顾</span></div>
+          <div data-page-node-id="tUdXKT17CgcZ0FVikAknZR"><kbd data-page-node-id="LfbAXLUrjPbGga2sdN8X0Q"><!--pnid:WrIShckkRQsJwR2R3hWpbi-->空格</kbd><span data-page-node-id="N5wOOGZanX3PmsMw0yzS1O"><!--pnid:3gPHNNqbp0ZuTozUvQ48eG-->跳跃</span></div>
+          <div data-page-node-id="fbTRTFfHycNukiwOb5DLTu"><kbd data-page-node-id="nWV5aCEpgT3zqKGpIGGraN"><!--pnid:xXgkjG5i5RJow23VIyz6ff-->Shift</kbd><span data-page-node-id="JPtiKwoawhwL62LSwxsiRO"><!--pnid:ry88bJXexyhgwgKSMxhp40-->疾跑</span></div>
+          <div data-page-node-id="kMVw17ZNsakzym8o14o4f4"><kbd data-page-node-id="8PUv2HpmIdSOVrHvvAjRCQ"><!--pnid:oiOr9IOBry8Tk7mMmkbguU-->Ctrl</kbd><span data-page-node-id="BZ3YRVj3IW5LzSEYPEOmOR"><!--pnid:obIJ0vR6lJkiECNvwejQWX-->潜行</span></div>
+          <div data-page-node-id="Vzamz3I6M5Z4ddLcdpOdGD"><kbd data-page-node-id="P4V2soHrahdCgwnXZstdaZ"><!--pnid:6JEqr4tYeyFO6HiXsDecm6-->左键</kbd><span data-page-node-id="RcuMRcWNmwPSa7BgYhOYwZ"><!--pnid:CzLBSDpC0lU3GyUm8YnOnD-->破坏</span></div>
+          <div data-page-node-id="tPgqtl6zslvGStz1zwtDGi"><kbd data-page-node-id="C5O0dswju0NpHvnI51UlT1"><!--pnid:AWWszwogvbzX9NWQSJiTvf-->右键</kbd><span data-page-node-id="xb4zZQjEk8ilV6xz82BwFO"><!--pnid:XEzJCGyqbya4i7uAoAXrZ9-->放置</span></div>
+          <div data-page-node-id="b4FfasFiQcPVeYa5DBW7iP"><kbd data-page-node-id="w6eX8QtScIkxvJ5w5QHtD4"><!--pnid:hnnVf4l9I2haGLZ31MQADD-->E / F</kbd><span data-page-node-id="yfDx9kggl0xxNOUHP5Rc98"><!--pnid:KJS7OtPXGtWDWtx8L57Shj-->背包 / 进食</span></div>
+        </div>
+        <button data-page-node-id="w1po2vu8oWQxBYN3pvvQlk" class="primary-button" id="show-saves-button" type="button"><!--pnid:mRdAZIQe4Usge5njlnPVkK-->开始游戏</button>
+      </div>
+
+      <div data-page-node-id="ZMDd8AiG91CrmMQ2cZFdRF" hidden id="menu-saves">
+        <h2 data-page-node-id="47rwNpZh8I5GFniQ9JuZSW" class="menu-subtitle"><!--pnid:AhSjLmgvXSIp2kTWNp2Hkb-->选择存档</h2>
+        <p data-page-node-id="2hyqnBLTgKxII8lRDxlqTo" class="overlay-hint"><!--pnid:mTgXDI1dZ7fYUllgQy9vY9-->每个存档拥有独立的随机种子与进度。删除后无法恢复。</p>
+        <div data-page-node-id="kGQldJ90EjNfE2HeiEUIhP" id="save-slots"></div>
+        <div data-page-node-id="Z6xoMV5sHxBesO40smufjO" class="menu-actions">
+          <button data-page-node-id="KrTCvBJ8SKhJfBqDKYkGMv" class="ghost-button" id="back-menu-button" type="button"><!--pnid:BPxITOOAfJzKgIj5lX2Zzu-->返回</button>
+        </div>
+      </div>
+
+      <div data-page-node-id="CjMKLyTdNudCu2QDOjl2gi" hidden id="menu-pause">
+        <p data-page-node-id="SShzgjwi9ptuWnblQqQqH0" class="pause-note"><!--pnid:idRgjK27dy4Eghn5M8xhfw-->游戏已暂停，进度已自动保存。</p>
+        <div data-page-node-id="yohCvcaAZq7IaI573DKHFi" class="menu-actions column">
+          <button data-page-node-id="BTb7rfEGjKHyhEPWKnGLjK" class="primary-button" id="resume-button" type="button"><!--pnid:EKQ2STmDFXPWla8vxEPhAU-->继续游戏</button>
+          <button data-page-node-id="t1byL8fE5Y1mb3ztwFW18t" class="ghost-button" id="save-exit-button" type="button"><!--pnid:9DcQ4ir6n5pYmwungFN5fn-->保存并返回主菜单</button>
+        </div>
+      </div>
+
+      <p data-page-node-id="6GMqvQ1wJGOS2fnNR6q1lS" id="loading-status"><!--pnid:w0yUCniOfwDdei17W4VnhT-->首次打开需要联网加载 Three.js 与网络贴图。</p>
+      <p data-page-node-id="fdvh8kYYV4bWsIR3NmqGB3" class="fine-print"><!--pnid:6mQtUdcX9PYPLoSVD46xCa-->建议使用最新版 Chrome / Edge。存档保存在当前浏览器中，清除站点数据会丢失。</p>
+    </div>
+  </section>
+
+  <noscript data-page-node-id="mfknX11SUuG4rjnPD1wWtI"><!--pnid:Nsr9ASFnb3XgbVEPnxu9fM-->此游戏需要启用 JavaScript。</noscript>
+
+  <!--pnid:PJnjzjkY8xoIVP3VU5dFGw--><!-- 经典 UMD 版本支持 file:// 直接打开；首选 CDN 失败时依次尝试备用地址。 -->
+  <script data-page-node-id="dKp0cgCjDsy9tPmQMraUWO" src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script data-page-node-id="MG01x5cdkKEPjgUVRw408z" data-pnid-children="bMV140kQdoyMjbxADgu7GZ">
+    if (!window.THREE) {
+      document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script data-page-node-id="iLFxd7fAyUNcT2vemR903j" data-pnid-children="QhwnUEVu632u1WuAYsNES6">
+    if (!window.THREE) {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script data-page-node-id="a8BR69erdIEYAB6gKFHsPM" src="game.js"></script>
+</body>
+</html>
